@@ -10,6 +10,9 @@
       services.easyeffects = {
         enable = true;
       };
+      asta.autorun = [
+        "systemctl --user start easyeffects.service"
+      ];
       asta.backup.directories = [
         "pipewire/.local/state/wireplumber"
         "easyeffects/.config/easyeffects"

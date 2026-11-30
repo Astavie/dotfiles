@@ -71,6 +71,9 @@
             # games
             ckan
             unstable.osu-lazer-bin
+
+            # compilers
+            inklecate
           ];
 
           home.file.".local/share/fonts/truetype/Minecraftia-Regular.ttf".source = ../res/Minecraftia-Regular.ttf;

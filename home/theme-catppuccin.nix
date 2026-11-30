@@ -9,55 +9,67 @@ in
     cascadia-code
   ];
 
-  # hyprland settings
-  wayland.windowManager.hyprland.settings = {
-    general.border_size = 0;
+  # hyprland
+  wayland.windowManager.hyprland.plugins = [
+    pkgs.unstable.hyprlandPlugins.hyprfocus
+  ];
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.config({
+      decoration = {
+        blur = {
+          enabled = true,
+          passes = 3,
+          size = 8,
+        },
+        shadow = {
+          color = 0x1a000000,
+          enabled = true,
+          range = 15,
+          render_power = 2,
+        },
+      },
+      general = {
+        border_size = 0,
+      },
+      plugin = {
+        hyprfocus = {
+          animate_floating = true,
+          keyboard_focus_animation = "flash",
+          mouse_focus_animation = "flash",
+        },
+      },
+    })
 
-    decoration = {
-      blur = {
-        enabled = true;
-        size = 8;
-        passes = 3;
-      };
+    hl.animation({
+      leaf = "windows",
+      enabled = true,
+      speed = 1,
+      bezier = "default",
+      style = "popin",
+    })
+    hl.animation({
+      leaf = "workspaces",
+      enabled = true,
+      speed = 2,
+      bezier = "default",
+      style = "slide",
+    })
+    hl.animation({
+      leaf = "fade",
+      enabled = false,
+      speed = 1,
+      bezier = "default",
+    })
 
-      shadow = {
-        enabled = true;
-        range = 15;
-        render_power = 2;
-        color = "0x1a000000";
-      };
-    };
-
-    animation = [
-      "windows,1,1,default,popin"
-      "workspaces,1,2,default,slide"
-      "fade,0,1,default"
-    ];
-
-    layerrule = [
-      "blur 1, match:namespace waybar"
-      "blur 1, match:namespace launcher"
-    ];
-
-    "plugin:hyprfocus" = {
-      enabled = true;
-      animate_floating = true;
-      animate_workspacechange = true;
-      focus_animation = "flash";
-
-      bezier = [
-        "realsmooth, 0.28, 0.29, 0.69, 1.08"
-      ];
-
-      flash = {
-        flash_opacity = 0.93;
-        in_bezier = "realsmooth";
-        in_speed = 0.5;
-        out_bezier = "realsmooth";
-        out_speed = 3;
-      };
-    };
-  };
+    hl.layer_rule({
+      match = { namespace = "waybar" },
+      blur = true,
+    })
+    hl.layer_rule({
+      match = { namespace = "launcher" },
+      blur = true,
+    })
+  '';
 
   home.file.".config/tofi/config".source = ../res/glassmorphism/tofi;
   home.file.".config/waybar/style.css".source = ../res/catppuccin/waybar.css;

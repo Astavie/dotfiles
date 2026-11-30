@@ -102,6 +102,13 @@ in
           };
 
           options.asta = {
+            autorun = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [];
+              description = ''
+                Programs to start automatically inside the desktop environment.
+              '';
+            };
             backup.files = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [];

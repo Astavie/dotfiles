@@ -9,12 +9,11 @@
   ];
 
   # add TAS workspace where everything is a floating window
-  wayland.windowManager.hyprland.settings = {
-    bind = [
-      "$mod, T, workspace, name:tas"
-    ];
-    windowrule = [
-      "float 1, match:workspace name:tas"
-    ];
-  };
+  wayland.windowManager.hyprland.extraConfig = ''
+    hl.bind("SUPER + T", hl.dsp.focus({ workspace = "name:tas" }))
+    hl.window_rule({
+      match = { workspace = "name:tas" },
+      float = true,
+    })
+  '';
 }
