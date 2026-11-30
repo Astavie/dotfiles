@@ -10,7 +10,6 @@ in
     tofi                     # app launcher
     grim slurp wl-clipboard  # screenshots
     wf-recorder vlc          # recording
-    waybar
   ];
 
   programs.wezterm = {
@@ -125,6 +124,7 @@ in
 
   programs.waybar = {
     enable = true;
+    package = pkgs.unstable.waybar;
     settings = {
       mainBar = {
         layer = "top";
