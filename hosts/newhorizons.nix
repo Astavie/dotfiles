@@ -38,14 +38,16 @@ in
         portname = "eDP-1";
         width = 1920;
         height = 1080;
-      } {
+      }
+      {
         portname = "HDMI-A-1";
         width = 1920;
         height = 1080;
         x = 1920;
-        y = -840;
-        transform = 1;
-      }];
+        # y = -840;
+        # transform = 1;
+      }
+      ];
     };
 
     users.astavie = {
@@ -58,6 +60,7 @@ in
           home.packages = with pkgs; [
             jujutsu
             obsidian
+            gimp
           ];
 
           home.file.".local/share/fonts/truetype/Minecraftia-Regular.ttf".source = ../res/Minecraftia-Regular.ttf;

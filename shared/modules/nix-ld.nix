@@ -35,5 +35,22 @@
     libxkbcommon
     libpulseaudio
     ffmpeg
+
+    # these were additionally needed for headless chromium
+    glib
+    nspr
+    nss
+    atk
+    dbus
+    libxdamage
+    libgbm
+    expat
+    libxcb
+    alsa-lib
+
+    # these were additionally needed for chromium
+    cups
+    cairo
+    pango
   ];
 }
