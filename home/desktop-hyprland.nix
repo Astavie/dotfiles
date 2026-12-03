@@ -1,4 +1,4 @@
-{ pkgs, inputs, lib, system, ... }:
+{ pkgs, inputs, lib, system, config, ... }:
 
 let
   platform = pkgs.stdenv.hostPlatform.system;
@@ -10,13 +10,6 @@ in
     tofi                     # app launcher
     grim slurp wl-clipboard  # screenshots
     wf-recorder vlc          # recording
-    waybar
-  ] ++ lib.optionals system.asta.hardware.mouse [
-    kando
-  ];
-
-  asta.backup.directories = [
-    "kando/.config/kando"
   ];
 
   programs.wezterm = {
@@ -31,124 +24,107 @@ in
     });
   };
 
+  asta.autorun = [
+    "hyprpaper"
+    "waybar"
+  ];
+
   wayland.windowManager.hyprland = {
     enable = true;
     package = pkgs.unstable.hyprland;
-    configType = "hyprlang";
+    configType = "lua";
 
-    settings = {
-      ecosystem.no_update_news = true;
+    extraConfig = let
+      monitors = builtins.map (monitor: ''
+        hl.monitor({
+          output = "${monitor.portname}",
+          mode = "${builtins.toString monitor.width}x${builtins.toString monitor.height}@${builtins.toString monitor.refreshRate}",
+          position = "${builtins.toString monitor.x}x${builtins.toString monitor.y}",
+          scale = "${builtins.toString monitor.scale}",
+          transform = ${builtins.toString monitor.transform}
+        })
+      '') system.asta.hardware.monitors;
+      autostart = builtins.map (cmd: "  hl.exec_cmd(\"${cmd}\")\n") config.asta.autorun;
+    in ''
+      ${lib.concatStrings monitors}
 
-      monitor = builtins.map (monitor:
-        let
-          name = monitor.portname;
-          resolution = "${builtins.toString monitor.width}x${builtins.toString monitor.height}@${builtins.toString monitor.refreshRate}";
-          position = "${builtins.toString monitor.x}x${builtins.toString monitor.y}";
-          scale = "${builtins.toString monitor.scale}";
-          transform = "${builtins.toString monitor.transform}";
-        in "${name}, ${resolution}, ${position}, ${scale}, transform, ${transform}"
-      ) system.asta.hardware.monitors;
+      hl.on("hyprland.start", function()
+      ${lib.concatStrings autostart}end)
 
-      input.follow_mouse = 2;
+      hl.config({
+        ecosystem = {
+          no_update_news = true,
+        },
+        input = {
+          follow_mouse = 2,
+        },
+        xwayland = {
+          force_zero_scaling = true,
+        },
+      })
 
-      xwayland.force_zero_scaling = true;
-      env = [
-        "XCURSOR_SIZE,24"
-        "HYPRCURSOR_SIZE,24"
-        "GDK_SCALE,${builtins.toString scale}"
-      ];
+      hl.env("XCURSOR_SIZE", "24")
+      hl.env("HYPRCURSOR_SIZE", "24")
+      hl.env("GDK_SCALE", "${(builtins.toString scale)}")
 
-      exec-once = [
-        "hyprpaper"
-        "systemctl --user start easyeffects.service"
-        "waybar"
-      ] ++ lib.optionals system.asta.hardware.mouse [
-        "kando --ozone-platform-hint=auto"
-      ];
+      local mod = "SUPER"
+      local term = "wezterm"
 
-      "$mod" = "SUPER";
-      "$term" = "wezterm";
+      hl.bind(mod .. " + SHIFT + Q", hl.dsp.exit())
 
-      bind = lib.optionals system.asta.hardware.mouse [
-        "CTRL SHIFT ALT SUPER, T, global, org.chromium.Chromium:run"
-      ] ++ [
-        # window creation / destruction
-        "$mod, Space, exec, tofi-drun --drun-launch=true"
-        "$mod, return, exec, $term"
-        "$mod, Q, killactive"
-        "$mod SHIFT, Q, exit"
+      hl.bind(mod .. " + Space", hl.dsp.exec_cmd("tofi-drun --drun-launch=true"))
+      hl.bind(mod .. " + return", hl.dsp.exec_cmd(term))
+      hl.bind(mod .. " + Y", hl.dsp.exec_cmd(term .. " -e fish -C yazi"))
 
-        "$mod, P, togglefloating"
-        "$mod, P, pin"
-        "$mod, F, fullscreen"
+      hl.bind(mod .. " + P", hl.dsp.window.float({ action = "toggle" }))
+      hl.bind(mod .. " + P", hl.dsp.window.pin())
+      hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+      hl.bind(mod .. " + Q", hl.dsp.window.close())
 
-        # TODO: fix these
-        # "$mod, U, exec, [float] $term -e bash -lic \"uup /data/astavie/dotfiles/ ; read -p Done!\""
-        # "$mod SHIFT, U, exec, [float] $term -e bash -lic \"sup /data/astavie/dotfiles/ ; read -p Done!\""
-        "$mod, Y, exec, $term -e fish -C yazi"
-
-        # screenshot / recording
-        "$mod SHIFT, P, exec, grim -g \"$(slurp)\" -t png - | wl-copy  -t image/png"
-        "$mod SHIFT, R, exec, ${pkgs.writeShellScript "record.sh" ''
+      -- screenshot / recording
+      hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("grim -g \"$(slurp)\" -t png - | wl-copy  -t image/png"))
+      hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("${pkgs.writeShellScript "record.sh" ''
           pkill --euid "$USER" --signal SIGINT wf-recorder && exit
           Coords=$(slurp) || exit
           rm -f "/home/$USER/new.mp4"
           wf-recorder -audio=easyeffects_sink.monitor -g "$Coords" -f "/home/$USER/new.mp4" || exit
           vlc "/home/$USER/new.mp4"
-        ''}"
-        "$mod SHIFT, A, exec, ${pkgs.writeShellScript "audio.sh" ''
+        ''}"))
+      hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("${pkgs.writeShellScript "audio.sh" ''
           pkill --euid "$USER" --signal SIGINT pw-cat && exit
           rm -f "/home/$USER/new.wav"
           pw-cat --record --target=85 "/home/$USER/new.wav"
           vlc "/home/$USER/new.wav"
-        ''}"
+        ''}"))
 
-        # window movement
-        "$mod, H, movefocus, l"
-        "$mod, J, movefocus, d"
-        "$mod, K, movefocus, u"
-        "$mod, L, movefocus, r"
-        "$mod, M, focusmonitor, +1"
+      -- window movement
+      hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }))
+      hl.bind(mod .. " + J", hl.dsp.focus({ direction = "down" }))
+      hl.bind(mod .. " + K", hl.dsp.focus({ direction = "up" }))
+      hl.bind(mod .. " + L", hl.dsp.focus({ direction = "right" }))
+      hl.bind(mod .. " + M", hl.dsp.focus({ monitor = "+1" }))
 
-        "$mod SHIFT, H, movewindow, l"
-        "$mod SHIFT, J, movewindow, d"
-        "$mod SHIFT, K, movewindow, u"
-        "$mod SHIFT, L, movewindow, r"
-        "$mod SHIFT, M, movewindow, mon:+1"
+      hl.bind(mod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
+      hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
+      hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
+      hl.bind(mod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
+      hl.bind(mod .. " + SHIFT + M", hl.dsp.window.move({ monitor = "+1" }))
 
-        "$mod, comma, workspace, m-1"
-        "$mod, period, workspace, m+1"
-        "$mod SHIFT, comma, movetoworkspace, m-1"
-        "$mod SHIFT, period, movetoworkspace, m+1"
-        "$mod, N, workspace, emptym"
-        "$mod SHIFT, N, movetoworkspace, emptym"
-      ];
+      hl.bind(mod .. " + comma", hl.dsp.focus({ workspace = "m-1" }))
+      hl.bind(mod .. " + period", hl.dsp.focus({ workspace = "m+1" }))
+      hl.bind(mod .. " + SHIFT + comma", hl.dsp.window.move({ workspace = "m-1" }))
+      hl.bind(mod .. " + SHIFT + period", hl.dsp.window.move({ workspace = "m+1" }))
+      hl.bind(mod .. " + N", hl.dsp.focus({ workspace = "emptym" }))
+      hl.bind(mod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "emptym" }))
 
-      bindm = [
-        "$mod, mouse:272, movewindow"
-        "$mod, mouse:273, resizewindow"
-      ];
-
-      windowrule = [
-        "no_blur 1, match:class kando"
-        "opaque 1, match:class kando"
-        "size 100% 100%, match:class kando"
-        "center 1, match:class kando"
-        "border_size 0, match:class kando"
-        "no_anim 1, match:class kando"
-        "float 1, match:class kando"
-        "pin 1, match:class kando"
-      ];
-
-    };
-
-    plugins = with pkgs.unstable.hyprlandPlugins; [
-      hyprfocus
-    ];
+      hl.bind(mod .. " + mouse:272", hl.dsp.window.drag())
+      hl.bind(mod .. " + mouse:273", hl.dsp.window.resize())
+    '';
   };
 
   programs.waybar = {
     enable = true;
+    package = pkgs.unstable.waybar;
     settings = {
       mainBar = {
         layer = "top";
@@ -159,7 +135,7 @@ in
         modules-center = [ "hyprland/window" ];
         modules-right =
           [ "tray" "wireplumber" "memory" "cpu" "temperature" ] ++
-          lib.optionals (system.asta.hardware.battery) [ "battery" ] ++
+          lib.optionals (system.asta.hardware.laptop) [ "battery" ] ++
           [ "clock" "custom/power" ];     
         "hyprland/workspaces" = {
           format = "{id} {windows} ";

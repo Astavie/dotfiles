@@ -57,6 +57,7 @@
             kdePackages.kdenlive
             ffmpeg
             audacity
+            unstable.element-desktop
 
             # ide
             javaPackages.compiler.openjdk17
@@ -70,6 +71,9 @@
             # games
             ckan
             unstable.osu-lazer-bin
+
+            # compilers
+            inklecate
           ];
 
           home.file.".local/share/fonts/truetype/Minecraftia-Regular.ttf".source = ../res/Minecraftia-Regular.ttf;
@@ -86,6 +90,7 @@
             "xfce/Desktop"
             "fonts/.local/share/fonts"
             "osu/.local/share/osu"
+            "element/.config/Element"
           ];
         })
         ../home/desktop-hyprland.nix

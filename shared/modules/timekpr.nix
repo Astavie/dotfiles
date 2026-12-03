@@ -21,7 +21,7 @@
       asta.backup.directories = [
         "timekpr/.config/timekpr"
       ];
-      wayland.windowManager.hyprland.settings.exec-once = [
+      asta.autorun = [
         "timekprc"
       ];
     }];

@@ -3,7 +3,7 @@
 {
   home.packages = with pkgs; [
     xdg-utils
-    vesktop
+    unstable.vesktop
   ];
 
   asta.backup.directories = [
