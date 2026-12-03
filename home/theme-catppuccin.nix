@@ -11,10 +11,20 @@ in
 
   # hyprland
   wayland.windowManager.hyprland.plugins = [
-    pkgs.unstable.hyprlandPlugins.hyprfocus
+    pkgs.hyprlandPlugins.hyprfocus
   ];
   wayland.windowManager.hyprland.extraConfig = ''
     hl.config({
+      ecosystem = {
+        no_update_news = true,
+      },
+      input = {
+        float_switch_override_focus = 0,
+        follow_mouse = 2,
+      },
+      xwayland = {
+        force_zero_scaling = true,
+      },
       decoration = {
         blur = {
           enabled = true,
@@ -39,6 +49,10 @@ in
         },
       },
     })
+
+    hl.env("XCURSOR_SIZE", "24")
+    hl.env("HYPRCURSOR_SIZE", "24")
+    hl.env("GDK_SCALE", "${(builtins.toString scale)}")
 
     hl.animation({
       leaf = "windows",
@@ -213,6 +227,7 @@ in
   home.pointerCursor = 
     let 
       getFrom = url: hash: name: {
+          enable = true;
           gtk.enable = true;
           x11.enable = true;
           name = name;

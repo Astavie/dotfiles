@@ -26,7 +26,8 @@
   };
 
   asta.backup.directories = [
-    "zen/.config/zen"
+    # "zen/.config/zen"
+    "zen/.zen"
   ];
   home.file.".mime.types".text = ''
     type=text/plain exts=md,mkd,mkdn,mdwn,mdown,markdown, desc="Markdown document"

@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 {
-  home.packages = [pkgs.libtas];
+  home.packages = [ pkgs.unstable.libtas ];
   asta.backup.directories = [
     "libtas/.local/share/libTAS"
     "libtas/.config/libTAS"

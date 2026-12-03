@@ -12,8 +12,9 @@ lib.module config "wivrn" {
   #   "WiVRn/.config/wivrn"
   # ];
 } {
-  services.avahi.publish.enable = true;
-  services.avahi.publish.userServices = true;
+  services.avahi.settings.publish.disable-publishing = false;
+  services.avahi.settings.publish.disable-user-service-publishing = false;
+  services.avahi.settings.publish.publish-addresses = true;
   networking.firewall.allowedTCPPorts = [ 9757 ];
   networking.firewall.allowedUDPPorts = [ 9757 5353 ];
 }

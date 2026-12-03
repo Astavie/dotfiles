@@ -31,7 +31,6 @@ in
 
   wayland.windowManager.hyprland = {
     enable = true;
-    package = pkgs.unstable.hyprland;
     configType = "lua";
 
     extraConfig = let
@@ -50,22 +49,6 @@ in
 
       hl.on("hyprland.start", function()
       ${lib.concatStrings autostart}end)
-
-      hl.config({
-        ecosystem = {
-          no_update_news = true,
-        },
-        input = {
-          follow_mouse = 2,
-        },
-        xwayland = {
-          force_zero_scaling = true,
-        },
-      })
-
-      hl.env("XCURSOR_SIZE", "24")
-      hl.env("HYPRCURSOR_SIZE", "24")
-      hl.env("GDK_SCALE", "${(builtins.toString scale)}")
 
       local mod = "SUPER"
       local term = "wezterm"
@@ -124,7 +107,6 @@ in
 
   programs.waybar = {
     enable = true;
-    package = pkgs.unstable.waybar;
     settings = {
       mainBar = {
         layer = "top";

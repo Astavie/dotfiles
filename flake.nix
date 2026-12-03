@@ -1,14 +1,15 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # TODO: put back once https://github.com/nix-community/impermanence/pull/326 is merged
     # impermanence.url = "github:nix-community/impermanence/home-manager-v1";
-    impermanence.url = "github:viceebun/impermanence-hm-v1-fix-26.05/home-manager-v1";
+    # impermanence.url = "github:viceebun/impermanence-hm-v1-fix-26.05/home-manager-v1";
+    impermanence.url = "github:astavie/impermanence-hm-v1-fix-26.11/home-manager-v1";
 
     musnix.url = "github:musnix/musnix";
     musnix.inputs.nixpkgs.follows = "nixpkgs";

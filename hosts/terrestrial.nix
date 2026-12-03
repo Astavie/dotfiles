@@ -50,18 +50,13 @@
             obsidian
             gimp
             krita
-            unstable.pixieditor
             inkscape
-            popcorntime
             vlc
             kdePackages.kdenlive
             ffmpeg
             audacity
+            unstable.pixieditor
             unstable.element-desktop
-
-            # ide
-            javaPackages.compiler.openjdk17
-            jetbrains.idea
 
             # fonts
             # minecraftia
@@ -104,7 +99,6 @@
         ../home/obs.nix
         ../home/stuck.nix
         ../home/libtas.nix
-        ../home/godot.nix
         ../home/zed.nix
       ];
     };

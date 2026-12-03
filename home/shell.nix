@@ -12,7 +12,7 @@
     htop
     sutils
     skim
-    silver-searcher
+    silver-searcher-ng
 
     # languages
     nil
